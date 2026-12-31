@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from dataclasses import dataclass
-from typing import Literal, Mapping, Optional, TypeAlias
+from typing import Literal, Mapping, Optional, Union
 
 import torch
 from torch import Tensor, nn
@@ -61,7 +61,7 @@ class ParameterGateValues:
                 raise ValueError(f"parameter gates for {name!r} must have identical shapes")
 
 
-GateLike: TypeAlias = Tensor | Mapping[str, Tensor]
+GateLike = Union[Tensor, Mapping[str, Tensor]]
 
 
 class PaperResidualMemory(nn.Module):
