@@ -9,7 +9,7 @@ from typing import Any, Callable
 LabelExtractor = Callable[[dict[str, Any]], Any]
 
 
-@dataclass(slots=True)
+@dataclass
 class DatasetRecipe:
     """Declarative description of how a synbio dataset should be materialized."""
 

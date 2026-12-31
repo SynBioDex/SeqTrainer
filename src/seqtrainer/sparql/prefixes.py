@@ -1,5 +1,7 @@
 """Reusable SPARQL prefixes for SBOL/SynBioHub queries."""
 
+from __future__ import annotations
+
 DEFAULT_PREFIXES = {
     "sbol": "http://sbols.org/v2#",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",

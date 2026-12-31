@@ -1,5 +1,7 @@
 """Simple SPARQL query builder helpers."""
 
+from __future__ import annotations
+
 from .prefixes import format_prefixes
 
 

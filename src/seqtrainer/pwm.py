@@ -1,8 +1,9 @@
+"""PWM scoring for bacterial -10 and -35 promoter motifs."""
+
+import argparse
+
 import pandas as pd
 import numpy as np
-from Bio.Seq import Seq
-from Bio import SeqIO
-import sys
 
 pwm_minus10 = {
     'A': [0.0097, 1.0000, 0.3363, 0.5335, 0.4963, 0.0781],
@@ -65,40 +66,51 @@ def load_sequences(filename):
     df = pd.read_csv(filename, sep="\t", header=None, names=["variant", "expn_med"])
     return df
 
-# def process_data(train_file, test_file, output_file):
-train_file = r"C:\Users\Sai\Documents\GitHub\SBOLtrainer\tss_expression_model_format_train_genome_split.txt"
-test_file = r"C:\Users\Sai\Documents\GitHub\SBOLtrainer\tss_expression_model_format_test_genome_split.txt"
-train_df = load_sequences(train_file)
-test_df = load_sequences(test_file)
+def process_data(train_file, test_file, output_file="pwmoutput.csv"):
+    """Annotate train and test variants with their best -10 and -35 matches."""
+    train_df = load_sequences(train_file)
+    test_df = load_sequences(test_file)
 
-train_df["dataset"] = "train"
-test_df["dataset"] = "test"
+    train_df["dataset"] = "train"
+    test_df["dataset"] = "test"
 
-data = pd.concat([train_df, test_df], ignore_index=True)
+    data = pd.concat([train_df, test_df], ignore_index=True)
 
-data["minus10_max_score"] = 0.0
-data["minus10_start"] = -1
-data["minus10"] = "NNNNNN"
+    data["minus10_max_score"] = 0.0
+    data["minus10_start"] = -1
+    data["minus10"] = "NNNNNN"
 
-data["minus35_max_score"] = 0.0
-data["minus35_start"] = -1
-data["minus35"] = "NNNNNN"
+    data["minus35_max_score"] = 0.0
+    data["minus35_start"] = -1
+    data["minus35"] = "NNNNNN"
 
-for idx, row in data.iterrows():
-    seq = row["variant"][-150:]  # last 150 bp
+    for idx, row in data.iterrows():
+        seq = row["variant"][-150:]  # last 150 bp
 
-    # -10
-    s10, p10, k10 = find_best_pwm_match(seq, pwm_minus10)
-    data.loc[idx, "minus10_max_score"] = s10
-    data.loc[idx, "minus10_start"] = p10
-    data.loc[idx, "minus10"] = k10
+        # -10
+        s10, p10, k10 = find_best_pwm_match(seq, pwm_minus10)
+        data.loc[idx, "minus10_max_score"] = s10
+        data.loc[idx, "minus10_start"] = p10
+        data.loc[idx, "minus10"] = k10
 
-    # -35
-    s35, p35, k35 = find_best_pwm_match(seq, pwm_minus35)
-    data.loc[idx, "minus35_max_score"] = s35
-    data.loc[idx, "minus35_start"] = p35
-    data.loc[idx, "minus35"] = k35
-# # Save output
-# keep_cols = [c for c in data.columns if not c.startswith("pwm_paired_max_1")]  # keep final max only
-data.to_csv("pwmoutput.csv", index=False)
+        # -35
+        s35, p35, k35 = find_best_pwm_match(seq, pwm_minus35)
+        data.loc[idx, "minus35_max_score"] = s35
+        data.loc[idx, "minus35_start"] = p35
+        data.loc[idx, "minus35"] = k35
+    # # Save output
+    # keep_cols = [c for c in data.columns if not c.startswith("pwm_paired_max_1")]  # keep final max only
+    data.to_csv(output_file, index=False)
 
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("train_file")
+    parser.add_argument("test_file")
+    parser.add_argument("--output", default="pwmoutput.csv")
+    args = parser.parse_args(argv)
+    process_data(args.train_file, args.test_file, args.output)
+
+
+if __name__ == "__main__":
+    main()

@@ -6,14 +6,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
-@dataclass(slots=True)
+@dataclass
 class BackboneSpec:
     name: str
     framework: str
     config: dict[str, Any] = field(default_factory=dict)
 
 
-@dataclass(slots=True)
+@dataclass
 class HeadSpec:
     name: str
     task_type: str
